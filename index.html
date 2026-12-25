@@ -98,6 +98,7 @@ dialog.wide8{width:100vw;height:100dvh;max-height:none;max-width:none;border-rad
 #ulaz27{margin:2rem auto;display:grid;grid-template-columns:minmax(0,620px);justify-content:center;align-items:start;gap:24px}
 #ulaz27>#login{margin:0!important;width:100%;min-width:0}
 #zelje27{position:relative;overflow:hidden;isolation:isolate;display:block;width:min(100%,320px);height:auto;justify-self:center;border-radius:20px;box-shadow:0 12px 38px #12336620}
+@media screen and (max-width:959.98px){#ulaz27>#zelje27{order:-1}}
 @media(min-width:960px){#ulaz27{grid-template-columns:minmax(0,620px) clamp(240px,27vw,320px)}#zelje27{width:clamp(240px,calc((100vh - 250px)*.404),320px)}}
 @media(min-width:1200px){#ulaz27{grid-template-columns:1fr 620px 1fr}#ulaz27>#login{grid-column:2}#zelje27{max-width:100%}}
 @media print{#zelje27{display:none}}
