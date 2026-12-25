@@ -770,8 +770,37 @@ async function make22(redo){
 }
 let pending22=0
 function assetButton22(host,id,j,index,name){
- let b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Preuzmi · '+name
- b.onclick=async()=>{try{let r=await call('asset22',{id,j,index}),a=document.createElement('a');a.href=r.url;a.download=name;a.rel='noopener';a.target='_blank';a.click()}catch(e){alert(e.message)}}
+ const pdf=/\.pdf\s*$/i.test(name)
+ const b=document.createElement('button')
+ b.type='button';b.className='secondary'
+ b.textContent=(pdf?'Otvori PDF ↗ · ':'Preuzmi · ')+name
+ if(pdf)b.title='Otvori u novoj kartici'
+ b.onclick=async()=>{
+  let tab,source
+  try{
+   if(pdf){
+    tab=window.open('about:blank','_blank')
+    if(!tab)throw Error('Dopusti otvaranje novih kartica za TCiD pa pokušaj ponovno.')
+    tab.opener=null
+    tab.document.title=name
+    tab.document.body.textContent='Učitavanje PDF-a…'
+   }
+   const r=await call('asset22',{id,j,index})
+   if(!pdf){
+    const a=document.createElement('a');a.href=r.url;a.download=name;a.rel='noopener';a.target='_blank';a.click();return
+   }
+   source=r.url
+   const response=await fetch(source)
+   if(!response.ok)throw Error('PDF trenutačno nije dostupan.')
+   const file=await response.blob()
+   if(!(await file.slice(0,1024).text()).includes('%PDF-'))throw Error('Prilog nije valjani PDF.')
+   if(tab.closed)return
+   const url=URL.createObjectURL(file.slice(0,file.size,'application/pdf'))
+   tab.location.replace(url)
+   const timer=setInterval(()=>{if(tab.closed){URL.revokeObjectURL(url);clearInterval(timer)}},3000)
+  }catch(e){if(tab&&!tab.closed)tab.close();alert(e.message)}
+  finally{if(source?.startsWith('blob:'))URL.revokeObjectURL(source)}
+ }
  host.append(b)
 }
 function student22(x,host){
